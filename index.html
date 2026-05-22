@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Penghapus Background - Tanpa Server</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(145deg, #e9eef3 0%, #dbe1e8 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(0px);
+            border-radius: 42px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+            padding: 28px 32px 36px;
+            transition: all 0.2s;
+        }
+
+        h1 {
+            font-size: 2.1rem;
+            font-weight: 800;
+            margin: 0 0 6px 0;
+            background: linear-gradient(130deg, #1c4e6c, #2a9d8f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            color: #2c6079;
+            margin-bottom: 28px;
+            border-left: 5px solid #2a9d8f;
+            padding-left: 16px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 35px;
+            align-items: center;
+        }
+
+        .btn {
+            background: #1f5e7e;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: #2a9d8f;
+        }
+
+        .btn-primary:hover {
+            background: #21867a;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn:disabled {
+            background: #b0c4ce;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .drop-zone {
+            background: #f8fafc;
+            border: 2.5px dashed #9bb7c9;
+            border-radius: 36px;
+            padding: 38px 20px;
+            text-align: center;
+            margin-bottom: 32px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+            color: #2c6079;
+        }
+
+        .drop-zone.drag-over {
+            background: #eef2f7;
+            border-color: #2a9d8f;
+            color: #1f5e7e;
+        }
+
+        .previews {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-top: 12px;
+        }
+
+        .preview-card {
+            flex: 1;
+            min-width: 220px;
+            background: #fefefe;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+            transition: 0.2s;
+        }
+
+        .preview-title {
+            background: #f0f4f9;
+            padding: 14px 16px;
+            font-weight: 700;
+            font-size: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            color: #1f4e6e;
+        }
+
+        .preview-image {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            padding: 20px;
+            min-height: 280px;
+        }
+
+        .preview-image img {
+            max-width: 100%;
+            max-height: 280px;
+            object-fit: contain;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .status {
+            margin-top: 28px;
+            padding: 12px 20px;
+            background: #eef2f9;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            color: #1a4b66;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .spinner {
+            width: 22px;
+            height: 22px;
+            border: 3px solid #cbdde9;
+            border-top-color: #2a9d8f;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 28px;
+            color: #6b8aa3;
+        }
+
+        @media (max-width: 700px) {
+            .card { padding: 20px; }
+            .btn { padding: 8px 18px; }
+            .preview-image { min-height: 200px; }
+        }
+    </style>
+    <!-- Library utama background removal (client-side) -->
+    <script src="https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.0/dist/background-removal.umd.js"></script>
+</head>
+<body>
+
+<div class="card">
+    <h1>✨ Hapus Background Foto</h1>
+    <div class="sub">Tanpa upload ke server — proses langsung di browser Anda. Hasil PNG transparan.</div>
+
+    <div class="toolbar">
+        <label class="btn" id="fileSelectLabel">
+            📁 Pilih Gambar
+            <input type="file" id="fileInput" accept="image/png,image/jpeg,image/jpg,image/webp" hidden>
+        </label>
+        <button class="btn btn-primary" id="removeBgBtn" disabled>🧹 Hapus Background</button>
+        <button class="btn" id="downloadBtn" disabled>💾 Simpan Hasil (PNG)</button>
+    </div>
+
+    <div class="drop-zone" id="dropZone">
+        📂 Drag & drop gambar di sini<br>atau klik tombol di atas
+    </div>
+
+    <div class="previews">
+        <div class="preview-card">
+            <div class="preview-title">🖼️ Asli</div>
+            <div class="preview-image" id="originalContainer">
+                <img id="originalImg" src="" alt="Preview asli" style="display: none;">
+                <span id="noOriginalText" style="color:#9aaebf;">Belum ada gambar</span>
+            </div>
+        </div>
+        <div class="preview-card">
+            <div class="preview-title">✨ Tanpa Background</div>
+            <div class="preview-image" id="resultContainer">
+                <img id="resultImg" src="" alt="Hasil" style="display: none;">
+                <span id="noResultText" style="color:#9aaebf;">Belum diproses</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="status" id="statusBar">
+        <span>✅ Siap. Pilih atau drag gambar untuk memulai.</span>
+    </div>
+    <footer>⚡ Model AI diunduh sekali ke perangkat Anda (≈40MB). Proses cepat setelah cache tersedia.</footer>
+</div>
+
+<script>
+    // ======================== DOM elements ========================
+    const fileInput = document.getElementById('fileInput');
+    const dropZone = document.getElementById('dropZone');
+    const removeBtn = document.getElementById('removeBgBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const originalImg = document.getElementById('originalImg');
+    const resultImg = document.getElementById('resultImg');
+    const noOriginalText = document.getElementById('noOriginalText');
+    const noResultText = document.getElementById('noResultText');
+    const statusSpan = document.querySelector('#statusBar span');
+
+    // State
+    let currentFile = null;         // File object asli
+    let currentOriginalURL = null;  // blob URL untuk preview asli
+    let currentResultBlob = null;   // blob hasil PNG
+    let isProcessing = false;
+    let removerInstance = null;      // akan diinisialisasi nanti
+
+    // ======================== Helper UI ========================
+    function setStatus(text, isLoading = false) {
+        statusSpan.innerHTML = isLoading ? `<div class="spinner"></div> ${text}` : `✅ ${text}`;
+    }
+
+    function enableRemoveButton(enabled) {
+        removeBtn.disabled = !enabled;
+    }
+
+    function enableDownloadButton(enabled) {
+        downloadBtn.disabled = !enabled;
+    }
+
+    // reset hasil sebelumnya
+    function resetResult() {
+        if (currentResultBlob) {
+            URL.revokeObjectURL(resultImg.src);
+            currentResultBlob = null;
+        }
+        resultImg.style.display = 'none';
+        noResultText.style.display = 'inline';
+        resultImg.src = '';
+        enableDownloadButton(false);
+    }
+
+    // tampilkan gambar asli dari file
+    function displayOriginal(file) {
+        if (currentOriginalURL) {
+            URL.revokeObjectURL(currentOriginalURL);
+        }
+        const url = URL.createObjectURL(file);
+        currentOriginalURL = url;
+        originalImg.src = url;
+        originalImg.style.display = 'block';
+        noOriginalText.style.display = 'none';
+        resetResult();
+    }
+
+    // bersihkan source asli
+    function clearOriginal() {
+        if (currentOriginalURL) {
+            URL.revokeObjectURL(currentOriginalURL);
+            currentOriginalURL = null;
+        }
+        originalImg.src = '';
+        originalImg.style.display = 'none';
+        noOriginalText.style.display = 'inline';
+        currentFile = null;
+        enableRemoveButton(false);
+        resetResult();
+    }
+
+    // ======================== Load file dari input / drop ========================
+    function handleFile(file) {
+        if (!file) return;
+        // validasi tipe
+        const allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
+        if (!allowed.includes(file.type)) {
+            setStatus('❌ Format tidak didukung. Gunakan PNG, JPG, JPEG, atau WEBP.', false);
+            return;
+        }
+        if (file.size > 16 * 1024 * 1024) {
+            setStatus('❌ Ukuran maksimal 16 MB.', false);
+            return;
+        }
+        currentFile = file;
+        displayOriginal(file);
+        setStatus(`📸 File siap: ${file.name}`, false);
+        enableRemoveButton(true);
+    }
+
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) handleFile(e.target.files[0]);
+        fileInput.value = '';
+    });
+
+    // Drag & drop
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('drag-over');
+    });
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        const dt = e.dataTransfer;
+        if (dt.files && dt.files.length) {
+            handleFile(dt.files[0]);
+        }
+    });
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    // ======================== Proses background removal ========================
+    async function initRemover() {
+        if (removerInstance) return removerInstance;
+        setStatus('🔄 Memuat model AI (sekitar 40MB, sekali saja)...', true);
+        try {
+            // library global: window.backgroundRemoval
+            if (!window.backgroundRemoval) {
+                throw new Error('Library background removal tidak terdeteksi. Cek koneksi internet.');
+            }
+            // create instance / gunakan default config
+            const config = {
+                model: 'default',
+                device: 'wasm',
+                progress: (progress) => {
+                    setStatus(`📦 Memuat model: ${Math.round(progress)}%`, true);
+                }
+            };
+            removerInstance = await window.backgroundRemoval.createInstance(config);
+            setStatus('✅ Model siap. Silakan proses gambar.', false);
+            return removerInstance;
+        } catch (err) {
+            console.error(err);
+            setStatus('❌ Gagal memuat model. Coba refresh halaman.', false);
+            return null;
+        }
+    }
+
+    removeBtn.addEventListener('click', async () => {
+        if (!currentFile || isProcessing) return;
+
+        isProcessing = true;
+        enableRemoveButton(false);
+        enableDownloadButton(false);
+        setStatus('🚀 Menghapus background ... (bisa 5-15 detik tergantung gambar)', true);
+
+        try {
+            const remover = await initRemover();
+            if (!remover) throw new Error('Model tidak tersedia');
+
+            // Konversi file ke blob / image bitmap
+            const inputImage = await createImageBitmap(currentFile);
+            // Proses remove background
+            const resultBlob = await remover.removeBackground(inputImage, {
+                output: 'blob',
+                format: 'png',
+                quality: 1
+            });
+
+            if (!resultBlob) throw new Error('Gagal memproses, hasil kosong');
+
+            // Tampilkan preview hasil
+            const resultUrl = URL.createObjectURL(resultBlob);
+            if (currentResultBlob) {
+                URL.revokeObjectURL(resultImg.src);
+            }
+            currentResultBlob = resultBlob;
+            resultImg.src = resultUrl;
+            resultImg.style.display = 'block';
+            noResultText.style.display = 'none';
+            enableDownloadButton(true);
+            setStatus('✨ Background berhasil dihapus! Klik "Simpan Hasil".', false);
+        } catch (err) {
+            console.error(err);
+            setStatus(`❌ Gagal: ${err.message || 'Error tak dikenal'}`, false);
+            enableRemoveButton(true);
+        } finally {
+            isProcessing = false;
+            if (currentFile && !isProcessing) enableRemoveButton(true);
+        }
+    });
+
+    // ======================== Simpan hasil ========================
+    downloadBtn.addEventListener('click', () => {
+        if (!currentResultBlob) {
+            setStatus('Tidak ada hasil untuk disimpan.', false);
+            return;
+        }
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(currentResultBlob);
+        let filename = 'no_bg.png';
+        if (currentFile && currentFile.name) {
+            const name = currentFile.name.replace(/\.[^/.]+$/, '');
+            filename = `${name}_no_bg.png`;
+        }
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        setStatus(`💾 Disimpan sebagai ${filename}`, false);
+    });
+
+    // Bersihkan preview hasil saat ganti file (sudah di resetResult)
+    // inisialisasi awal
+    window.addEventListener('load', () => {
+        setStatus('⚡ Klik atau drag gambar untuk memulai.', false);
+        // preload model di background (optional)
+        setTimeout(() => {
+            if (!removerInstance && !currentFile) {
+                initRemover().catch(e => console.warn('Preload model gagal', e));
+            }
+        }, 1000);
+    });
+</script>
+</body>
+</html>
